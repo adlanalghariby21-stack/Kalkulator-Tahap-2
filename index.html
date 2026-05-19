@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Ongkir Internal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0f0f0f;
+  --surface: #1a1a1a;
+  --surface2: #222;
+  --border: #2a2a2a;
+  --gold: #c9a84c;
+  --gold-dim: #8a6f2e;
+  --text: #e8e0d0;
+  --text-dim: #888;
+  --text-muted: #555;
+  --green: #4caf7d;
+  --red: #e05c5c;
+  --radius: 8px;
+}
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 1.5rem 1rem 4rem;
+}
+.container { max-width: 440px; margin: 0 auto; }
+.header { margin-bottom: 1.75rem; }
+.title { font-size: 1rem; font-weight: 700; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; }
+.subtitle { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 0.75rem;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-dim));
+}
+.card-title {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold-dim);
+  margin-bottom: 1rem;
+}
+
+.field { margin-bottom: 0.85rem; }
+.field:last-child { margin-bottom: 0; }
+label { display: block; font-size: 0.68rem; color: var(--text-dim); margin-bottom: 0.3rem; letter-spacing: 0.04em; }
+
+input[type="number"], input[type="text"], select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.85rem;
+  padding: 0.55rem 0.75rem;
+  outline: none;
+  transition: border-color 0.2s;
+  appearance: none;
+}
+input:focus, select:focus { border-color: var(--gold-dim); }
+
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: '▾';
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gold-dim);
+  pointer-events: none;
+  font-size: 0.75rem;
+}
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+
+/* EKSPEDISI ROWS */
+.ekspedisi-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.ekspedisi-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+}
+
+.ekspedisi-check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ekspedisi-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ekspedisi-type {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-top: 0.05rem;
+}
+
+.ekspedisi-rate {
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.ekspedisi-rate input {
+  padding: 0.4rem 0.5rem;
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.rate-label {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* BTN */
+.btn-hitung {
+  width: 100%;
+  padding: 0.8rem;
+  background: var(--gold);
+  color: #0f0f0f;
+  border: none;
+  border-radius: var(--radius);
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 0.25rem;
+  transition: opacity 0.2s;
+}
+.btn-hitung:hover { opacity: 0.85; }
+
+/* RESULT */
+.result { display: none; margin-top: 0.75rem; }
+.result.show { display: block; }
+
+.result-title {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold-dim);
+  margin-bottom: 0.85rem;
+}
+
+.opsi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 0.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.opsi-card.termurah { border-color: var(--green); }
+.opsi-card.termurah::before {
+  content: 'TERMURAH';
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: 0.1em;
+}
+
+.opsi-nama { font-size: 0.85rem; font-weight: 700; margin-bottom: 0.5rem; }
+
+.opsi-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  padding: 0.2rem 0;
+  color: var(--text-dim);
+}
+
+.opsi-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding-top: 0.5rem;
+  margin-top: 0.4rem;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+}
+
+/* PESAN */
+.pesan-section { margin-top: 0.75rem; }
+
+.pesan-box {
+  background: #0d1a10;
+  border: 1px solid #2a4a2a;
+  border-radius: var(--radius);
+  padding: 1rem;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: #a8d8b0;
+  white-space: pre-wrap;
+  display: none;
+}
+.pesan-box.show { display: block; }
+
+.btn-copy {
+  width: 100%;
+  padding: 0.65rem;
+  background: #1a3a1a;
+  border: 1px solid #2a4a2a;
+  border-radius: 6px;
+  color: var(--green);
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: background 0.2s;
+  display: none;
+}
+.btn-copy.show { display: block; }
+.btn-copy:hover { background: #1e441e; }
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--border); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="title">Kalkulator Ongkir</div>
+    <div class="subtitle">Internal Admin · Jastip Kitab</div>
+  </div>
+
+  <!-- INFO DASAR -->
+  <div class="card">
+    <div class="card-title">Info Pengiriman</div>
+    <div class="grid2">
+      <div class="field">
+        <label>Nama Customer</label>
+        <input type="text" id="nama" placeholder="contoh: Fulan">
+      </div>
+      <div class="field">
+        <label>Berat Total (kg)</label>
+        <input type="number" id="berat" placeholder="contoh: 1.5" step="0.01" min="0">
+      </div>
+    </div>
+  </div>
+
+  <!-- BAGASI CAI-JKT -->
+  <div class="card">
+    <div class="card-title">Komponen 1 · Bagasi Cairo → Jakarta</div>
+    <div class="grid2">
+      <div class="field">
+        <label>Rate Bagasi (Rp/kg)</label>
+        <input type="number" id="rate-bagasi" placeholder="contoh: 50000" min="0">
+      </div>
+      <div class="field">
+        <label>Total Bagasi</label>
+        <input type="number" id="total-bagasi" placeholder="otomatis" readonly style="opacity:0.5">
+      </div>
+    </div>
+    <div style="font-size:0.68rem;color:var(--text-muted);margin-top:0.5rem">Kisaran: Rp40.000 - Rp60.000/kg</div>
+  </div>
+
+  <!-- EKSPEDISI JKT-ALAMAT -->
+  <div class="card">
+    <div class="card-title">Komponen 2 · Ekspedisi Jakarta → Alamat</div>
+    <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:0.85rem">Centang ekspedisi yang ingin dibandingkan, isi rate per kg-nya.</div>
+
+    <div class="ekspedisi-list" id="ekspedisi-list"></div>
+  </div>
+
+  <button class="btn-hitung" onclick="hitung()">Bandingkan & Hitung</button>
+
+  <!-- RESULT -->
+  <div class="result" id="result">
+    <div class="card" style="margin-top:0.75rem;margin-bottom:0">
+      <div class="result-title">Perbandingan Ongkir</div>
+      <div id="result-opsi"></div>
+    </div>
+    <div class="pesan-section">
+      <div class="pesan-box" id="pesan-box"></div>
+      <button class="btn-copy" id="btn-copy" onclick="copyPesan()">Salin Pesan untuk Customer</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var EKSPEDISI = [
+  { id:'jnt-express',   name:'J&T Express',     type:'Reguler' },
+  { id:'jnt-cargo',     name:'J&T Cargo',        type:'Kargo' },
+  { id:'lion-parcel',   name:'Lion Parcel',       type:'Reguler' },
+  { id:'jne-reg',       name:'JNE',               type:'Reguler (REG)' },
+  { id:'jne-yes',       name:'JNE',               type:'YES (1 hari)' },
+  { id:'jne-oke',       name:'JNE',               type:'OKE (ekonomi)' },
+  { id:'sicepat-reg',   name:'SiCepat',           type:'Reguler' },
+  { id:'sicepat-halu',  name:'SiCepat',           type:'HALU (hemat)' },
+  { id:'anteraja',      name:'Anteraja',          type:'Reguler' },
+  { id:'ninja',         name:'Ninja Xpress',      type:'Reguler' },
+  { id:'idexpress',     name:'ID Express',        type:'Reguler' },
+  { id:'pos',           name:'Pos Indonesia',     type:'Kilat Khusus' },
+  { id:'sap',           name:'SAP Express',       type:'Reguler' },
+  { id:'wahana',        name:'Wahana',            type:'Reguler' },
+  { id:'indah',         name:'Indah Cargo',       type:'Kargo' },
+  { id:'tiki',          name:'TIKI',              type:'Reguler' },
+];
+
+// Render ekspedisi list
+function renderEkspedisi() {
+  var list = document.getElementById('ekspedisi-list');
+  list.innerHTML = EKSPEDISI.map(function(e) {
+    return '<div class="ekspedisi-row" id="row-' + e.id + '">' +
+      '<input type="checkbox" class="ekspedisi-check" id="chk-' + e.id + '" onchange="toggleRow(\'' + e.id + '\')">' +
+      '<div>' +
+        '<div class="ekspedisi-name">' + e.name + '</div>' +
+        '<div class="ekspedisi-type">' + e.type + '</div>' +
+      '</div>' +
+      '<div class="ekspedisi-rate">' +
+        '<input type="number" id="rate-' + e.id + '" placeholder="Rp/kg" min="0" disabled style="opacity:0.3">' +
+        '<div class="rate-label">Rp/kg</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function toggleRow(id) {
+  var chk = document.getElementById('chk-' + id);
+  var rateInput = document.getElementById('rate-' + id);
+  rateInput.disabled = !chk.checked;
+  rateInput.style.opacity = chk.checked ? '1' : '0.3';
+}
+
+// Auto hitung total bagasi
+document.addEventListener('input', function(e) {
+  if (e.target.id === 'rate-bagasi' || e.target.id === 'berat') {
+    var berat = parseFloat(document.getElementById('berat').value) || 0;
+    var rate = parseFloat(document.getElementById('rate-bagasi').value) || 0;
+    var total = berat * rate;
+    document.getElementById('total-bagasi').value = total > 0 ? Math.ceil(total) : '';
+  }
+});
+
+function formatRp(n) {
+  return 'Rp ' + Math.ceil(n).toLocaleString('id-ID');
+}
+
+function hitung() {
+  var nama = document.getElementById('nama').value.trim() || 'Antum';
+  var berat = parseFloat(document.getElementById('berat').value) || 0;
+  var rateBagasi = parseFloat(document.getElementById('rate-bagasi').value) || 0;
+
+  if (berat <= 0) { alert('Isi berat terlebih dahulu.'); return; }
+  if (rateBagasi <= 0) { alert('Isi rate bagasi terlebih dahulu.'); return; }
+
+  var totalBagasi = berat * rateBagasi;
+
+  var opsiDipilih = [];
+  EKSPEDISI.forEach(function(e) {
+    var chk = document.getElementById('chk-' + e.id);
+    if (chk && chk.checked) {
+      var rate = parseFloat(document.getElementById('rate-' + e.id).value) || 0;
+      if (rate > 0) {
+        opsiDipilih.push({
+          name: e.name,
+          type: e.type,
+          rateEkspedisi: rate,
+          totalEkspedisi: berat * rate,
+          totalOngkir: totalBagasi + (berat * rate)
+        });
+      }
+    }
+  });
+
+  if (opsiDipilih.length === 0) {
+    alert('Centang minimal satu ekspedisi dan isi rate-nya.');
+    return;
+  }
+
+  opsiDipilih.sort(function(a, b) { return a.totalOngkir - b.totalOngkir; });
+
+  // Render result
+  var html = opsiDipilih.map(function(o, i) {
+    return '<div class="opsi-card ' + (i === 0 ? 'termurah' : '') + '">' +
+      '<div class="opsi-nama">' + o.name + ' <span style="font-weight:400;font-size:0.72rem;color:var(--text-dim)">· ' + o.type + '</span></div>' +
+      '<div class="opsi-row"><span>Bagasi CAI-JKT (' + berat.toFixed(2) + ' kg × ' + formatRp(rateBagasi) + ')</span><span>' + formatRp(totalBagasi) + '</span></div>' +
+      '<div class="opsi-row"><span>Ekspedisi JKT-Alamat (' + berat.toFixed(2) + ' kg × ' + formatRp(o.rateEkspedisi) + ')</span><span>' + formatRp(o.totalEkspedisi) + '</span></div>' +
+      '<div class="opsi-total"><span>Total Ongkir</span><span>' + formatRp(o.totalOngkir) + '</span></div>' +
+    '</div>';
+  }).join('');
+
+  document.getElementById('result-opsi').innerHTML = html;
+  document.getElementById('result').classList.add('show');
+
+  // Buat pesan WhatsApp
+  var pesanOpsi = opsiDipilih.map(function(o, i) {
+    return (i + 1) + '. ' + o.name + ' (' + o.type + '): *' + formatRp(o.totalOngkir) + '*';
+  }).join('\n');
+
+  var pesan =
+    'Assalamu\'alaikum ' + nama + ',\n\n' +
+    'Kitab antum sudah kami timbang (' + berat.toFixed(2) + ' kg). ' +
+    'Berikut pilihan ongkir yang tersedia:\n\n' +
+    pesanOpsi + '\n\n' +
+    'Ongkir sudah termasuk biaya bagasi Cairo-Jakarta dan ekspedisi ke alamat antum. ' +
+    'Mohon pilih salah satu ekspedisi, kami akan proses setelah konfirmasi.';
+
+  document.getElementById('pesan-box').textContent = pesan;
+  document.getElementById('pesan-box').classList.add('show');
+  document.getElementById('btn-copy').classList.add('show');
+}
+
+function copyPesan() {
+  var teks = document.getElementById('pesan-box').textContent;
+  navigator.clipboard.writeText(teks).then(function() {
+    var btn = document.getElementById('btn-copy');
+    btn.textContent = 'Tersalin!';
+    setTimeout(function() { btn.textContent = 'Salin Pesan untuk Customer'; }, 2000);
+  });
+}
+
+renderEkspedisi();
+</script>
+</body>
+</html>
